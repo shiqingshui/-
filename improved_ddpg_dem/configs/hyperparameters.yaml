@@ -1,0 +1,92 @@
+# Hyperparameters Configuration (Based on Table 1 in the paper)
+
+# Network Architecture
+actor:
+  hidden_layers: [400, 300]
+  learning_rate: 0.0001
+  activation: relu
+  
+critic:
+  hidden_layers: [400, 300]
+  learning_rate: 0.001
+  activation: relu
+
+# DDPG Parameters
+ddpg:
+  gamma: 0.99              # Discount factor
+  tau: 0.001               # Soft update coefficient
+  buffer_size: 1000000     # Replay buffer size
+  batch_size: 128          # Mini-batch size
+  noise_std: 0.2           # OU noise standard deviation
+  noise_theta: 0.15        # OU noise theta
+  noise_sigma: 0.2         # OU noise sigma
+  
+# Environment Parameters
+environment:
+  max_steps: 500           # Maximum steps per episode
+  step_size: 0.1           # Agent step size (STEP)
+  observation_radius: 3.0  # Effective observation radius (r_o)
+  observation_angle: 180   # Observation angle threshold (θ_o) in degrees
+  grid_size: 20.0          # Environment grid size
+  agent_radius: 0.2        # Agent collision radius
+  obstacle_radius: 0.3     # Obstacle radius
+  goal_threshold: 0.5      # Distance to goal for success
+  
+# Scenario Configurations
+scenarios:
+  scenario_1:
+    name: "Static Sparse"
+    num_static_obstacles: 50
+    num_dynamic_obstacles: 0
+    
+  scenario_2:
+    name: "Static Dense"
+    num_static_obstacles: 100
+    num_dynamic_obstacles: 0
+    
+  scenario_3:
+    name: "Static-Dynamic Mixed"
+    num_static_obstacles: 50
+    num_dynamic_obstacles: 10
+    dynamic_obstacle_speed: 0.05
+
+# DEM (Decision Evaluation Module) Parameters
+dem:
+  # Cost Evaluation (w)
+  cost_weight_static: 1.0
+  cost_weight_dynamic: 2.0  # Dynamic obstacles have higher cost
+  visibility_decay: 0.5     # Cost decay with distance
+  
+  # Path Evaluation (θ)
+  angle_weight: 1.0
+  
+  # Action Evaluation (flag)
+  history_window: 10        # Steps to consider for trajectory history
+  collision_avoidance_threshold: 0.3
+  avoidance_bonus: 0.5      # Additional reward when flag=1
+
+# Reward Function Weights (λ_i)
+rewards:
+  lambda_reach_goal: 10.0       # Reward for reaching goal
+  lambda_collision: -10.0       # Penalty for collision
+  lambda_step: -0.01            # Per-step penalty
+  lambda_distance: 1.0          # Distance reduction reward
+  lambda_angle: 0.5             # Angle alignment reward  
+  lambda_cost: -0.3             # Obstacle cost penalty
+  lambda_avoidance_bonus: 0.5   # Avoidance action bonus
+
+# Training Parameters
+training:
+  num_episodes: 10000
+  eval_interval: 100        # Evaluate every N episodes
+  save_interval: 500        # Save model every N episodes
+  success_rate_window: 100  # Window for success rate calculation
+  random_seed: 42           # Fixed random seed for reproducibility
+  warmup_episodes: 50       # Random exploration before training
+  
+# Ablation Study Variants
+ablation:
+  use_cost_evaluation: true     # CEDDPG
+  use_path_evaluation: true     # PEDDPG
+  use_action_evaluation: true   # AEDDPG
+  # Set all three to true for full DEM-DDPG
